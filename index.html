@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Antifreeze Protein Explorer</title>
+  <style>
+    :root{
+      --bg:#041628; --card:#07172a; --muted:#9fb0c8; --accent:#0b74de;
+      --glass: rgba(255,255,255,0.03);
+      --base:16px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    html { font-size: 16px; } /* base */
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#032c5c);color:#e6f6ff;padding:28px;min-height:100vh}
+    .wrap{max-width:1200px;margin:0 auto}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;margin-bottom:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    h1{margin:0;font-size:28px}
+    .intro{color:var(--muted);margin-top:8px;line-height:1.5;font-size:16px}
+    .badge{display:inline-block;background:rgba(11,116,222,0.12);color:#bfe0ff;padding:6px 10px;border-radius:999px;font-weight:600;font-size:14px;margin-bottom:10px}
+
+    /* hero image */
+    .heroTop{display:flex;gap:12px;align-items:center}
+    .heroImg{width:84px;height:84px;border-radius:10px;overflow:hidden;flex:0 0 84px;box-shadow:0 6px 20px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .heroImg img{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* search */
+    .searchBox{display:flex;align-items:center;gap:10px;padding:12px 0}
+    #search{flex:1;padding:14px 16px;border-radius:999px;border:none;background:rgba(255,255,255,0.04);color:#fff;font-size:16px}
+    #search:focus{outline:2px solid rgba(11,116,222,0.18)}
+    .btn{background:linear-gradient(90deg,var(--accent),#06b6d4);color:white;border:none;padding:12px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:15px}
+    .small{font-size:14px;color:var(--muted)}
+
+    /* suggestions */
+    .suggestions{position:relative}
+    .suggestList{position:absolute;left:0;right:0;margin-top:8px;background:var(--card);border-radius:8px;max-height:240px;overflow:auto;border:1px solid rgba(255,255,255,0.03);z-index:50}
+    .suggestList div{padding:10px 12px;cursor:pointer;font-size:15px}
+    .suggestList div:hover{background:rgba(255,255,255,0.02)}
+
+    /* preview and table */
+    .previewRow{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .previewCard{flex:1;min-width:160px;background:var(--glass);padding:12px;border-radius:8px}
+    .previewCard h4{margin:0 0 6px 0;font-size:16px}
+    .tableWrap{margin-top:14px;overflow:auto;background:transparent;padding-bottom:8px}
+    table{width:100%;border-collapse:collapse;min-width:900px}
+    th,td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left;vertical-align:top;font-size:15px}
+    thead th{background:rgba(255,255,255,0.02);color:#cfeeff;position:sticky;top:0}
+    td{white-space:normal;word-break:break-word;max-width:520px}
+    tr.match{background:linear-gradient(90deg, rgba(11,116,222,0.06), rgba(11,116,222,0.02))}
+    tr.selected{outline:3px solid rgba(11,116,222,0.12);}
+
+    /* details card */
+    .details{margin-top:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .details h3{margin:0 0 10px 0;font-size:22px}
+    .detail-grid{display:grid;grid-template-columns:180px 1fr;gap:10px}
+    .label{color:var(--muted);font-size:15px;font-weight:600}
+
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .suggestList{left:0;right:0;max-width:100%}
+      table{min-width:700px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="card">
+        <div class="heroTop">
+          <div class="heroImg">
+            <!-- Decorative antifreeze image (external). You may replace with a local image if preferred -->
+            <img src="https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?auto=format&fit=crop&w=800&q=60" alt="ice crystals">
+          </div>
+          <div>
+            <div class="badge">Antifreeze Proteins</div>
+            <h1>Antifreeze Protein Explorer</h1>
+            <div class="intro">
+              <strong>About AFPs:</strong> Antifreeze proteins (AFPs) help organisms survive freezing temperatures by binding to ice crystals and preventing growth. They are found in fish, insects, plants and microbes and are valuable in cryopreservation, agriculture and food technology.
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px" class="small">Type an Entry ID (e.g. <code>Q90216</code>, <code>C7F6X3</code>) or any protein/organism text and press <strong>Enter</strong> or click <strong>Search</strong>. Clicking a table row will also open the full details.</div>
+      </div>
+
+      <div class="card">
+        <div style="text-align:center">
+          <div class="small">Search the dataset</div>
+          <div class="searchBox" style="margin-top:10px">
+            <div style="flex:1;position:relative" class="suggestions">
+              <input id="search" autocomplete="off" placeholder="Type entry or protein name (eg. Q90216)"/>
+              <div id="suggestList" class="suggestList" style="display:none"></div>
+            </div>
+            <button id="searchBtn" class="btn">Search</button>
+          </div>
+          <div id="count" class="small" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="small">Preview (first rows)</div>
+        <div class="small">Files preloaded — upload disabled</div>
+      </div>
+
+      <div id="previewWrap" class="previewRow"></div>
+
+      <div class="tableWrap card" style="margin-top:12px;padding:12px;">
+        <div id="tableWrap"></div>
+      </div>
+
+      <div id="details" class="details" style="display:none"></div>
+    </div>
+
+  </div>
+
+  <!-- SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    // Try relative (recommended) and the absolute Windows path you provided.
+    const relativePath = './Copy of uniprotkb_antifreeze_protein.xlsx';
+    const providedFilePath = 'C:\\\\Users\\\\dimpl\\\\Downloads\\\\Antifreeze ptn db\\\\Copy of uniprotkb_antifreeze_protein.xlsx';
+    const tryPaths = [relativePath, providedFilePath];
+
+    const searchEl = document.getElementById('search');
+    const searchBtn = document.getElementById('searchBtn');
+    const suggestList = document.getElementById('suggestList');
+    const previewWrap = document.getElementById('previewWrap');
+    const tableWrap = document.getElementById('tableWrap');
+    const countEl = document.getElementById('count');
+    const detailsEl = document.getElementById('details');
+
+    let rows = [];
+    let columns = [];
+    let suggestionIndex = [];
+
+    function escapeHtml(s){ return String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+    function showMessage(txt){ countEl.textContent = txt; }
+
+    function renderPreview(sample){
+      if(!sample.length){ previewWrap.innerHTML = '<div class="small">No preview</div>'; return; }
+      let html='';
+      const keys = columns.slice(0,3);
+      for(const r of sample){
+        html += `<div class="previewCard"><h4>${escapeHtml(r[keys[0]] ?? '')}</h4>`;
+        html += `<div class="small"><strong>${escapeHtml(keys[1])}:</strong> ${escapeHtml(r[keys[1]] ?? '')}</div>`;
+        html += `<div class="small"><strong>${escapeHtml(keys[2])}:</strong> ${escapeHtml(r[keys[2]] ?? '')}</div></div>`;
+      }
+      previewWrap.innerHTML = html;
+    }
+
+    function renderTable(data, highlightQ=''){
+      if(!data || !data.length){ tableWrap.innerHTML = '<div class="small">No results</div>'; return; }
+      const cols = columns;
+      let html = '<table><thead><tr>' + cols.map(c=>`<th>${escapeHtml(c)}</th>`).join('') + '</tr></thead><tbody>';
+      data.forEach((r, idx)=>{
+        const rowId = 'row-' + idx;
+        const isMatch = highlightQ && cols.some(c => String(r[c] || '').toLowerCase().includes(highlightQ.toLowerCase()));
+        html += `<tr data-idx="${idx}" class="${isMatch ? 'match':''}">` + cols.map(c=>{
+          const cell = String(r[c] ?? '');
+          const short = cell.length>140 ? cell.slice(0,140) + '…' : cell;
+          return `<td title="${escapeHtml(cell)}">${escapeHtml(short)}</td>`;
+        }).join('') + `</tr>`;
+      });
+      html += '</tbody></table>';
+      tableWrap.innerHTML = html;
+
+      // row click -> details
+      Array.from(tableWrap.querySelectorAll('tr[data-idx]')).forEach(tr=>{
+        tr.addEventListener('click', ()=>{
+          const idx = Number(tr.getAttribute('data-idx'));
+          // idx is into the "data" array we provided - map back to the global rows if needed
+          // If we rendered a filtered subset, use that element
+          const tableRows = Array.from(tableWrap.querySelectorAll('tr[data-idx]'));
+          // find the actual data object by index into displayed array (we used data passed in)
+          // For simplicity, get the currently displayed table rows count and use the filtered array by re-running search
+          const q = searchEl.value.trim();
+          let displayed;
+          if(!q) displayed = rows.slice(0,200);
+          else {
+            // rebuild displayed subset consistent with current rendering
+            const ql = q.toLowerCase();
+            displayed = rows.filter(r => columns.some(c => String(r[c]||'').toLowerCase().includes(ql)));
+          }
+          const selected = displayed[idx];
+          showDetails(selected);
+          tableWrap.querySelectorAll('tr.selected').forEach(t=>t.classList.remove('selected'));
+          tr.classList.add('selected');
+          detailsEl.scrollIntoView({behavior:'smooth', block:'center'});
+        });
+      });
+    }
+
+    function showDetails(r){
+      if(!r){ detailsEl.style.display='none'; detailsEl.innerHTML=''; return; }
+      detailsEl.style.display='block';
+      let html = `<h3>${escapeHtml(r[columns[0]] || '')}</h3>`;
+      html += `<div class="detail-grid">`;
+      columns.forEach(c=>{
+        html += `<div class="label">${escapeHtml(c)}</div><div>${escapeHtml(r[c] || '')}</div>`;
+      });
+      html += `</div>`;
+      detailsEl.innerHTML = html;
+    }
+
+    function buildSuggestionIndex(){
+      const set = new Set();
+      const priority = ['Entry','Entry name','Protein names','Protein name','Organism','Gene names'];
+      let used = priority.filter(p => columns.includes(p));
+      if(used.length===0) used = columns.slice(0,4);
+      rows.forEach(r=>{
+        used.forEach(c => {
+          const v = String(r[c] || '').trim();
+          if(v) set.add(v);
+          v.split(/[ ,;()\\/\\-]+/).forEach(tok=>{
+            if(tok.length>=3 && tok.length<=14) set.add(tok);
+          });
+        });
+      });
+      suggestionIndex = Array.from(set);
+    }
+
+    function showSuggestions(q){
+      if(!q){ suggestList.style.display='none'; return; }
+      const ql = q.toLowerCase();
+      const hits = suggestionIndex.filter(v => v.toLowerCase().includes(ql)).slice(0,12);
+      if(!hits.length){ suggestList.style.display='none'; return; }
+      suggestList.innerHTML = hits.map(h => `<div tabindex="0">${escapeHtml(h)}</div>`).join('');
+      suggestList.style.display = 'block';
+      Array.from(suggestList.children).forEach((el)=>{
+        el.onclick = () => {
+          searchEl.value = el.textContent;
+          suggestList.style.display = 'none';
+          runSearch(true);
+        };
+      });
+    }
+
+    // runSearch: if exact Entry match -> show details and scroll to it. Otherwise show matches table
+    function runSearch(scrollToDetails=false){
+      const q = searchEl.value.trim();
+      if(!q){
+        renderTable(rows.slice(0,200));
+        showMessage(rows.length + ' rows loaded — no filter applied.');
+        detailsEl.style.display='none';
+        return;
+      }
+      const entryCols = columns.filter(c => /entry/i.test(c));
+      const exact = rows.find(r => entryCols.some(c => String(r[c]||'').toLowerCase() === q.toLowerCase()));
+      if(exact){
+        showDetails(exact);
+        renderTable([exact], q);
+        showMessage('1 match (exact entry)');
+        // scroll into view
+        detailsEl.scrollIntoView({behavior:'smooth', block:'center'});
+        return;
+      }
+      const results = rows.filter(r => columns.some(c => String(r[c]||'').toLowerCase().includes(q.toLowerCase())));
+      renderTable(results, q);
+      showMessage(results.length + ' matches');
+      if(results.length === 1){
+        showDetails(results[0]);
+        detailsEl.scrollIntoView({behavior:'smooth', block:'center'});
+      } else {
+        if(scrollToDetails) detailsEl.scrollIntoView({behavior:'smooth', block:'center'});
+        detailsEl.style.display='none';
+      }
+    }
+
+    // Enter key and buttons
+    searchEl.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        suggestList.style.display = 'none';
+        runSearch(true);
+      }
+    });
+    searchBtn.addEventListener('click', ()=>{ suggestList.style.display='none'; runSearch(true); });
+    searchEl.addEventListener('input', (e)=> showSuggestions(e.target.value));
+
+    // parse XLSX
+    async function parseXlsxArrayBuffer(ab){
+      const data = new Uint8Array(ab);
+      const workbook = XLSX.read(data, {type:'array'});
+      const sheetName = workbook.SheetNames[0];
+      const ws = workbook.Sheets[sheetName];
+      const json = XLSX.utils.sheet_to_json(ws, {defval:''});
+      rows = json;
+      columns = rows.length ? Object.keys(rows[0]) : [];
+      renderPreview(rows.slice(0,6));
+      renderTable(rows.slice(0,200));
+      showMessage(rows.length + ' rows loaded.');
+      buildSuggestionIndex();
+    }
+
+    async function tryLoad(paths){
+      let lastErr = null;
+      for(const p of paths){
+        try{
+          showMessage('Loading: ' + p);
+          const resp = await fetch(p);
+          if(!resp.ok){ lastErr = new Error('Fetch failed: ' + resp.status); continue; }
+          const ab = await resp.arrayBuffer();
+          await parseXlsxArrayBuffer(ab);
+          return true;
+        }catch(err){
+          lastErr = err;
+          console.warn('Failed fetch', p, err);
+        }
+      }
+      previewWrap.innerHTML = `<div style="white-space:pre-wrap;color:#ffdede;padding:12px;border-radius:8px;background:rgba(255,0,0,0.03)">
+Dataset not found. Ensure the Excel and this HTML are in the same folder, then run a local server:
+1) In folder run: python -m http.server 8000
+2) Open: http://localhost:8000/index.html
+</div>`;
+      showMessage('Failed to load dataset (see preview).');
+      console.error('All load attempts failed:', lastErr);
+      return false;
+    }
+
+    (async ()=>{ await tryLoad(tryPaths); })();
+  </script>
+</body>
+</html>
